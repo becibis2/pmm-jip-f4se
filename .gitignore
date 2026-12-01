@@ -1,0 +1,10 @@
+build/
+.xmake/
+vsxmake*/
+*.pex
+compile_commands.json
+tools/xmake/
+tools/xmake-dl/
+__pycache__/
+*.pdb
+*.dll
