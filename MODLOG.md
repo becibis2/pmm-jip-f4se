@@ -2,6 +2,31 @@
 
 Facts learned while building PMM JIP F4SE. Newest first.
 
+## 2026-12-01: 0.2.0, batch 2 (31 more JIP functions)
+
+| Function | JIP behaviour (file) | FO4 port |
+|---|---|---|
+| GetCellWaterForm | Cell's ExtraCellWaterType, else worldspace water (ln_fn_cell.h) | `TESObjectCELL::GetWaterType()`, which also falls back to the game default water |
+| SetCellWaterForm | Adds/removes the extra data (jip_fn_cell.h) | Only edits an existing ExtraCellWaterType (None = null water, so the worldspace's applies). Creating extra data from the plugin isn't done yet; returns False then |
+| Get/SetWorldspaceWaterType | Raw `waterFormFirst`, no parent walk | Raw `worldWater` |
+| Get/SetWorldspaceFlag | Bits 0-7 of `worldFlags` | Same |
+| Get/SetLightFlag | Bits 0-31; JIP also refreshes loaded lights | Bits 0-31 of `OBJ_LIGH::flags`; no refresh yet (new lights only) |
+| Get/SetLightTraitNumeric | 0 radius, 1-3 R/G/B, 4 falloff, 5 FOV, 6 fade | Same ids. FO4 packs colour as one uint32, low byte red. Added 7 near clip, 8/9 flicker amplitudes |
+| IsMapMarker | Base form 0x10 | Same (FO4's MapMarker static is also 0x10) |
+| Map marker flags | 1 visible, 2 can travel, 4 hidden | Same bits in FO4's `MapMarkerData::flags` (xEdit names them identically for FNV and FO4) |
+| Get/SetMapMarkerType | FNV types 0-14 | FO4 `MARKER_TYPE` 0-90 (`kCountTotal` = 0x5B) |
+| GetRaceVoice | `voiceTypes[gender != 0]` | `defaultVoiceType[2]` |
+| GetPerkFlag | 0 trait, 1 playable, 2 hidden | Same, from `PerkData` |
+| GetActorLeveledList | ExtraLeveledCreature base's template, if a leveled list | `originalBase->baseTemplateForm` if kLVLN |
+| Get/SetBaseEffectFlag | Bit index on effect flags | Bit index on `EffectSettingData::flags` (FO4 bit meanings) |
+| SetObjectiveText | Format string args | Plain string assigned to the localized `displayText` |
+| GetTextureSetTexture | Maps 0-5 | FO4 has 8 maps (0-7). Setter not ported: FO4 also caches a `BSResource::ID` per map |
+| Get/SetTextureSetFlag | 0 = any tex flag, 1-3 decal flags | FO4 16-bit flag field, bit index 0-15 |
+
+Moved to Vanilla in the shared map: IsRaceInList (`FormList.HasForm(actor.GetRace())`) and
+GetLeveledActorBase (`Actor.GetLeveledActorBase()`).
+PMM additions: GetMapMarkerVisible, GetPerkNumRanks.
+
 ## 2026-12-01: project start
 
 **Split with Big Iron.** Big Iron had ported 58 functions and touched the forms, refs, weapons,

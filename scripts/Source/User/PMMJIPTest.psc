@@ -55,13 +55,14 @@ Function Run() Global
 		Debug.MessageBox("PMMJIP.dll is not loaded (GetVersion returned " + ver + "). Check f4se.log.")
 		Return
 	EndIf
-	Check(r, "GetVersionString", PMMJIP.GetVersionString() == "0.1.0", PMMJIP.GetVersionString())
+	Check(r, "GetVersionString", PMMJIP.GetVersionString() == "0.2.0", PMMJIP.GetVersionString())
 
 	TestLink(r)
 	TestCells(r)
 	TestClimate(r)
 	TestActors(r)
 	TestQuests(r)
+	TestBatch2(r)
 
 	String summary = "PMM JIP self-test: " + r[0] + " passed, " + r[1] + " failed"
 	Note("===== " + summary + " =====")
@@ -199,4 +200,65 @@ Function TestQuests(Int[] r) Global
 		i += 1
 	EndWhile
 	Check(r, "GetQuestObjectives completed agree with IsObjectiveCompleted", doneOK)
+EndFunction
+
+Function TestBatch2(Int[] r) Global
+	Actor player = Game.GetPlayer()
+	Cell here = player.GetParentCell()
+
+	Form w = PMMJIP.GetCellWaterForm()
+	Check(r, "GetCellWaterForm None = player cell", w == PMMJIP.GetCellWaterForm(here), w)
+
+	WorldSpace world = player.GetWorldSpace()
+	If world
+		Bool wf = PMMJIP.GetWorldspaceFlag(world, 0)
+		PMMJIP.SetWorldspaceFlag(world, 0, wf)
+		Check(r, "Set/GetWorldspaceFlag round trip", PMMJIP.GetWorldspaceFlag(world, 0) == wf)
+		Form ww = PMMJIP.GetWorldspaceWaterType(world)
+		PMMJIP.SetWorldspaceWaterType(world, ww)
+		Check(r, "Set/GetWorldspaceWaterType round trip", PMMJIP.GetWorldspaceWaterType(world) == ww, ww)
+	EndIf
+
+	Check(r, "IsMapMarker(player) = False", !PMMJIP.IsMapMarker(player))
+	Check(r, "GetMapMarkerType(player) = -1", PMMJIP.GetMapMarkerType(player) == -1)
+	Form markerBase = Game.GetFormFromFile(0x10, "Fallout4.esm")
+	ObjectReference marker = Game.FindClosestReferenceOfTypeFromRef(markerBase, player, 100000.0)
+	If marker
+		Int t = PMMJIP.GetMapMarkerType(marker)
+		String name = PMMJIP.GetMapMarkerName(marker)
+		Note("INFO  nearest map marker " + marker + ": '" + name + "' type " + t + " visible " + PMMJIP.GetMapMarkerVisible(marker) + " travel " + PMMJIP.GetMapMarkerTravel(marker) + " hidden " + PMMJIP.GetMapMarkerHidden(marker))
+		Check(r, "IsMapMarker(marker)", PMMJIP.IsMapMarker(marker))
+		Check(r, "GetMapMarkerType in 0-90", t >= 0 && t <= 90, t)
+		Bool trav = PMMJIP.GetMapMarkerTravel(marker)
+		PMMJIP.SetMapMarkerTravel(marker, trav)
+		PMMJIP.SetMapMarkerType(marker, t)
+		PMMJIP.SetMapMarkerName(marker, name)
+		Check(r, "Set/GetMapMarker* round trip", PMMJIP.GetMapMarkerTravel(marker) == trav && PMMJIP.GetMapMarkerType(marker) == t && PMMJIP.GetMapMarkerName(marker) == name)
+	Else
+		Note("INFO  no map marker within range - marker checks skipped")
+	EndIf
+
+	Race rc = player.GetRace()
+	Note("INFO  GetRaceVoice(" + rc + ") male " + PMMJIP.GetRaceVoice(rc) + ", female " + PMMJIP.GetRaceVoice(rc, True))
+	Check(r, "GetActorLeveledList(player) = None", PMMJIP.GetActorLeveledList(player) == None)
+
+	Perk pk = BigIron.EditorIDToForm("Toughness01") as Perk
+	If pk
+		Note("INFO  Toughness01 level " + PMMJIP.GetPerkLevel(pk) + ", ranks " + PMMJIP.GetPerkNumRanks(pk) + ", playable " + PMMJIP.GetPerkFlag(pk, 1) + ", hidden " + PMMJIP.GetPerkFlag(pk, 2))
+		Check(r, "GetPerkFlag playable (Toughness01)", PMMJIP.GetPerkFlag(pk, 1))
+		Check(r, "GetPerkFlag out of range = False", !PMMJIP.GetPerkFlag(pk, 3))
+	Else
+		Note("INFO  Toughness01 not found - perk checks skipped")
+	EndIf
+
+	Quest q = BigIron.EditorIDToForm("MQ102") as Quest
+	If q
+		Int[] objs = PMMJIP.GetQuestObjectives(q, True)
+		If objs.Length > 0
+			String txt = PMMJIP.GetObjectiveText(q, objs[0])
+			Check(r, "SetObjectiveText round trip", PMMJIP.SetObjectiveText(q, objs[0], txt) && PMMJIP.GetObjectiveText(q, objs[0]) == txt, txt)
+		EndIf
+		Check(r, "SetObjectiveText bad index = False", !PMMJIP.SetObjectiveText(q, 9999, "x"))
+	EndIf
+	Note("INFO  not exercised in game: light, texture set, magic effect and cell water setters (need specific forms)")
 EndFunction

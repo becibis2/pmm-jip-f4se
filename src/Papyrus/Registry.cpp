@@ -42,6 +42,8 @@ namespace PMMJIP::Papyrus
 		RegisterCells(*a_vm);
 		RegisterActors(*a_vm);
 		RegisterQuests(*a_vm);
+		RegisterWorld(*a_vm);
+		RegisterModels(*a_vm);
 		REX::INFO("Registered Papyrus functions on script {}", SCRIPT_NAME);
 		return true;
 	}

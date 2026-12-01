@@ -79,3 +79,73 @@ Function SetMessageFlags(Message akMessage, Int aiFlags) Global Native
 ; Seconds. GetMessageDisplayTime is a PMM addition (JIP only has the setter).
 Int Function GetMessageDisplayTime(Message akMessage) Global Native
 Function SetMessageDisplayTime(Message akMessage, Int aiSeconds) Global Native
+
+; ---- Water (JIP Get/SetCellWaterForm, Get/SetWorldspaceWaterType) ------------------------
+; Water types have no Papyrus type, so they pass as Form.
+; The cell's own water, else its worldspace's, else the game default. None = player's cell.
+Form Function GetCellWaterForm(Cell akCell = None) Global Native
+; Only works on cells that already have their own water entry; None clears it so the
+; worldspace water applies. Returns False if nothing changed.
+Bool Function SetCellWaterForm(Cell akCell, Form akWater) Global Native
+; The worldspace's own water setting (parents not followed).
+Form Function GetWorldspaceWaterType(WorldSpace akWorld) Global Native
+Function SetWorldspaceWaterType(WorldSpace akWorld, Form akWater) Global Native
+
+; ---- Worldspace flags (JIP Get/SetWorldspaceFlag) ---------------------------------------
+; Bits 0-7 of the worldspace flags.
+Bool Function GetWorldspaceFlag(WorldSpace akWorld, Int aiFlag) Global Native
+Function SetWorldspaceFlag(WorldSpace akWorld, Int aiFlag, Bool abValue) Global Native
+
+; ---- Light forms (JIP Get/SetLightFlag, Get/SetLightTraitNumeric) ------------------------
+; Changes apply to lights loaded afterwards, not ones already in the scene.
+; Flag: bit index 0-31 of the LIGH flags.
+Bool Function GetLightFlag(Light akLight, Int aiFlag) Global Native
+Function SetLightFlag(Light akLight, Int aiFlag, Bool abValue) Global Native
+; Traits (JIP ids 0-6): 0 radius, 1 red, 2 green, 3 blue (0-255), 4 falloff exponent, 5 FOV,
+; 6 fade. FO4 additions: 7 near clip distance, 8 flicker intensity, 9 flicker movement.
+Float Function GetLightTraitNumeric(Light akLight, Int aiTrait) Global Native
+Function SetLightTraitNumeric(Light akLight, Int aiTrait, Float afValue) Global Native
+
+; ---- Map markers (JIP IsMapMarker, Get/SetMapMarker*) ----------------------------------
+; JIP calls these on the marker reference; here it's the first argument.
+Bool Function IsMapMarker(ObjectReference akRef) Global Native
+String Function GetMapMarkerName(ObjectReference akMarker) Global Native
+Function SetMapMarkerName(ObjectReference akMarker, String asName) Global Native
+; GetMapMarkerVisible is a PMM addition (JIP only has the setter).
+Bool Function GetMapMarkerVisible(ObjectReference akMarker) Global Native
+Function SetMapMarkerVisible(ObjectReference akMarker, Bool abVisible) Global Native
+Bool Function GetMapMarkerTravel(ObjectReference akMarker) Global Native
+Function SetMapMarkerTravel(ObjectReference akMarker, Bool abCanTravel) Global Native
+Bool Function GetMapMarkerHidden(ObjectReference akMarker) Global Native
+Function SetMapMarkerHidden(ObjectReference akMarker, Bool abHidden) Global Native
+; Icon type 0-90 (FO4's list, e.g. 12 Sanctuary, 15 Vault). -1 if not a map marker.
+Int Function GetMapMarkerType(ObjectReference akMarker) Global Native
+Function SetMapMarkerType(ObjectReference akMarker, Int aiType) Global Native
+
+; ---- Races, perks, idles, leveled actors, magic effects ----------------------------------
+VoiceType Function GetRaceVoice(Race akRace, Bool abFemale = False) Global Native
+; JIP ids: 0 trait, 1 playable, 2 hidden.
+Bool Function GetPerkFlag(Perk akPerk, Int aiFlag) Global Native
+; Minimum character level.
+Int Function GetPerkLevel(Perk akPerk) Global Native
+; PMM addition.
+Int Function GetPerkNumRanks(Perk akPerk) Global Native
+String Function GetIdleAnimPath(Idle akIdle) Global Native
+; The leveled character list the actor was spawned from, or None.
+Form Function GetActorLeveledList(Actor akActor) Global Native
+; Bit index 0-31 of the magic effect flags (FO4 meanings: 0 hostile, 1 recover, 2 detrimental...).
+Bool Function GetBaseEffectFlag(MagicEffect akEffect, Int aiFlag) Global Native
+Function SetBaseEffectFlag(MagicEffect akEffect, Int aiFlag, Bool abValue) Global Native
+
+; ---- More quests (JIP SetObjectiveText) --------------------------------------------------
+; Plain text (JIP's format specifiers aren't supported: build the string in Papyrus).
+; Returns False if the quest has no objective with that index.
+Bool Function SetObjectiveText(Quest akQuest, Int aiObjective, String asText) Global Native
+
+; ---- Texture sets (JIP GetTextureSetTexture, Get/SetTextureSetFlag) ----------------------
+; Maps 0-7: 0 diffuse, 1 normal, 2 wrinkles, 3 glow, 4 height, 5 environment,
+; 6 multilayer, 7 smoothness/specular.
+String Function GetTextureSetTexture(TextureSet akSet, Int aiMap) Global Native
+; FO4 flag bits 0-15 (0 no specular, 1 facegen tinting, 2 model-space normals).
+Bool Function GetTextureSetFlag(TextureSet akSet, Int aiFlag) Global Native
+Function SetTextureSetFlag(TextureSet akSet, Int aiFlag, Bool abValue) Global Native

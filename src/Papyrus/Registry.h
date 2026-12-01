@@ -7,6 +7,8 @@ namespace PMMJIP::Papyrus
 	void RegisterCells(VM& a_vm);
 	void RegisterActors(VM& a_vm);
 	void RegisterQuests(VM& a_vm);
+	void RegisterWorld(VM& a_vm);
+	void RegisterModels(VM& a_vm);
 
 	bool RegisterAll(VM* a_vm);
 }

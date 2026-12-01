@@ -68,6 +68,18 @@ namespace PMMJIP::Papyrus
 			return std::string(text);
 		}
 
+		// Takes effect the next time the objective is shown. Plain text only (no JIP format
+		// specifiers: build the string in Papyrus first).
+		bool SetObjectiveText(Static, RE::TESQuest* a_quest, std::int32_t a_index, std::string_view a_text)
+		{
+			const auto obj = FindObjective(a_quest, a_index);
+			if (!obj) {
+				return false;
+			}
+			obj->displayText = a_text;
+			return true;
+		}
+
 		// Bit 0 = message box, bit 1 = initial delay (same meaning as FNV).
 		std::int32_t GetMessageFlags(Static, RE::BGSMessage* a_message)
 		{
@@ -101,6 +113,7 @@ namespace PMMJIP::Papyrus
 		a_vm.BindNativeMethod(SCRIPT_NAME, "SetQuestFlag", SetQuestFlag);
 		a_vm.BindNativeMethod(SCRIPT_NAME, "GetQuestObjectives", GetQuestObjectives);
 		a_vm.BindNativeMethod(SCRIPT_NAME, "GetObjectiveText", GetObjectiveText);
+		a_vm.BindNativeMethod(SCRIPT_NAME, "SetObjectiveText", SetObjectiveText);
 		a_vm.BindNativeMethod(SCRIPT_NAME, "GetMessageFlags", GetMessageFlags);
 		a_vm.BindNativeMethod(SCRIPT_NAME, "SetMessageFlags", SetMessageFlags);
 		a_vm.BindNativeMethod(SCRIPT_NAME, "GetMessageDisplayTime", GetMessageDisplayTime);

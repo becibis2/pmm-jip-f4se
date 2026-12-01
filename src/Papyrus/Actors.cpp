@@ -105,6 +105,73 @@ namespace PMMJIP::Papyrus
 			const auto base = Base(a_actor, a_base);
 			return base ? base->baseTemplateForm : nullptr;
 		}
+
+		// JIP GetRaceVoice: default voice type for males (abFemale False) or females.
+		RE::BGSVoiceType* GetRaceVoice(Static, RE::TESRace* a_race, bool a_female)
+		{
+			return a_race ? a_race->defaultVoiceType[a_female ? 1 : 0] : nullptr;
+		}
+
+		// JIP ids: 0 trait, 1 playable, 2 hidden.
+		bool GetPerkFlag(Static, RE::BGSPerk* a_perk, std::int32_t a_flag)
+		{
+			if (!a_perk) {
+				return false;
+			}
+			switch (a_flag) {
+			case 0: return a_perk->data.trait;
+			case 1: return a_perk->data.playable;
+			case 2: return a_perk->data.hidden;
+			default: return false;
+			}
+		}
+
+		// Minimum character level (JIP GetPerkLevel).
+		std::int32_t GetPerkLevel(Static, RE::BGSPerk* a_perk)
+		{
+			return a_perk ? a_perk->data.level : 0;
+		}
+
+		// FO4 addition: number of ranks.
+		std::int32_t GetPerkNumRanks(Static, RE::BGSPerk* a_perk)
+		{
+			return a_perk ? a_perk->data.numRanks : 0;
+		}
+
+		std::string GetIdleAnimPath(Static, RE::TESIdleForm* a_idle)
+		{
+			return a_idle && !a_idle->animFileName.empty() ? std::string(a_idle->animFileName.c_str()) : std::string{};
+		}
+
+		// The leveled character list an actor was spawned from, or None (JIP reads the
+		// leveled-creature extra data's base and returns its template if it is a list).
+		RE::TESForm* GetActorLeveledList(Static, RE::Actor* a_actor)
+		{
+			if (!a_actor || !a_actor->extraList) {
+				return nullptr;
+			}
+			const auto x = a_actor->extraList->GetByType<RE::ExtraLeveledCreature>();
+			const auto base = x ? x->originalBase : nullptr;
+			const auto tpl = base ? base->baseTemplateForm : nullptr;
+			return tpl && tpl->GetFormType() == RE::ENUM_FORM_ID::kLVLN ? tpl : nullptr;
+		}
+
+		// Bit index 0-31 of the MGEF flags. FO4 bit meanings differ from FNV (0 hostile,
+		// 1 recover, 2 detrimental, 3 snap to navmesh, ...: see the Creation Kit).
+		bool GetBaseEffectFlag(Static, RE::EffectSetting* a_effect, std::int32_t a_flag)
+		{
+			return a_effect && a_flag >= 0 && a_flag <= 31 && (a_effect->data.flags.underlying() & (1u << a_flag)) != 0;
+		}
+
+		void SetBaseEffectFlag(Static, RE::EffectSetting* a_effect, std::int32_t a_flag, bool a_value)
+		{
+			if (!a_effect || a_flag < 0 || a_flag > 31) {
+				return;
+			}
+			using F = RE::EffectSetting::EffectSettingData::Flag;
+			const auto bit = static_cast<F>(1u << a_flag);
+			a_value ? a_effect->data.flags.set(bit) : a_effect->data.flags.reset(bit);
+		}
 	}
 
 	void RegisterActors(VM& a_vm)
@@ -117,5 +184,13 @@ namespace PMMJIP::Papyrus
 		a_vm.BindNativeMethod(SCRIPT_NAME, "GetCombatStyle", GetCombatStyle);
 		a_vm.BindNativeMethod(SCRIPT_NAME, "GetDeathItem", GetDeathItem);
 		a_vm.BindNativeMethod(SCRIPT_NAME, "GetActorTemplate", GetActorTemplate);
+		a_vm.BindNativeMethod(SCRIPT_NAME, "GetRaceVoice", GetRaceVoice);
+		a_vm.BindNativeMethod(SCRIPT_NAME, "GetPerkFlag", GetPerkFlag);
+		a_vm.BindNativeMethod(SCRIPT_NAME, "GetPerkLevel", GetPerkLevel);
+		a_vm.BindNativeMethod(SCRIPT_NAME, "GetPerkNumRanks", GetPerkNumRanks);
+		a_vm.BindNativeMethod(SCRIPT_NAME, "GetIdleAnimPath", GetIdleAnimPath);
+		a_vm.BindNativeMethod(SCRIPT_NAME, "GetActorLeveledList", GetActorLeveledList);
+		a_vm.BindNativeMethod(SCRIPT_NAME, "GetBaseEffectFlag", GetBaseEffectFlag);
+		a_vm.BindNativeMethod(SCRIPT_NAME, "SetBaseEffectFlag", SetBaseEffectFlag);
 	}
 }

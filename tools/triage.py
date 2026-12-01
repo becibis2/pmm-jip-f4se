@@ -34,6 +34,23 @@ PORTED = {
     "GetQuestFlag": "GetQuestFlag", "SetQuestFlag": "SetQuestFlag", "GetQuestObjectives": "GetQuestObjectives",
     "GetObjectiveText": "GetObjectiveText", "GetMessageFlags": "GetMessageFlags",
     "SetMessageFlags": "SetMessageFlags", "SetMessageDisplayTime": "SetMessageDisplayTime",
+    # --- 0.2.0 ---
+    "GetCellWaterForm": "GetCellWaterForm", "SetCellWaterForm": "SetCellWaterForm (existing entry only)",
+    "GetWorldspaceWaterType": "GetWorldspaceWaterType", "SetWorldspaceWaterType": "SetWorldspaceWaterType",
+    "GetWorldspaceFlag": "GetWorldspaceFlag", "SetWorldspaceFlag": "SetWorldspaceFlag",
+    "GetLightFlag": "GetLightFlag", "SetLightFlag": "SetLightFlag",
+    "GetLightTraitNumeric": "GetLightTraitNumeric", "SetLightTraitNumeric": "SetLightTraitNumeric",
+    "IsMapMarker": "IsMapMarker", "GetMapMarkerName": "GetMapMarkerName", "SetMapMarkerName": "SetMapMarkerName",
+    "SetMapMarkerVisible": "SetMapMarkerVisible", "GetMapMarkerTravel": "GetMapMarkerTravel",
+    "SetMapMarkerTravel": "SetMapMarkerTravel", "GetMapMarkerHidden": "GetMapMarkerHidden",
+    "SetMapMarkerHidden": "SetMapMarkerHidden", "GetMapMarkerType": "GetMapMarkerType",
+    "SetMapMarkerType": "SetMapMarkerType",
+    "GetRaceVoice": "GetRaceVoice", "GetPerkFlag": "GetPerkFlag", "GetPerkLevel": "GetPerkLevel",
+    "GetIdleAnimPath": "GetIdleAnimPath", "GetActorLeveledList": "GetActorLeveledList",
+    "GetBaseEffectFlag": "GetBaseEffectFlag", "SetBaseEffectFlag": "SetBaseEffectFlag",
+    "SetObjectiveText": "SetObjectiveText (plain text)",
+    "GetTextureSetTexture": "GetTextureSetTexture", "GetTextureSetFlag": "GetTextureSetFlag (FO4 bits)",
+    "SetTextureSetFlag": "SetTextureSetFlag (FO4 bits)",
 }
 
 
