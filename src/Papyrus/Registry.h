@@ -9,6 +9,10 @@ namespace PMMJIP::Papyrus
 	void RegisterQuests(VM& a_vm);
 	void RegisterWorld(VM& a_vm);
 	void RegisterModels(VM& a_vm);
+	void RegisterAI(VM& a_vm);
+	void RegisterSky(VM& a_vm);
+	void RegisterNodes(VM& a_vm);
+	void RegisterEffects(VM& a_vm);
 
 	bool RegisterAll(VM* a_vm);
 }

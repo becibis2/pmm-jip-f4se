@@ -55,7 +55,7 @@ Function Run() Global
 		Debug.MessageBox("PMMJIP.dll is not loaded (GetVersion returned " + ver + "). Check f4se.log.")
 		Return
 	EndIf
-	Check(r, "GetVersionString", PMMJIP.GetVersionString() == "0.2.0", PMMJIP.GetVersionString())
+	Check(r, "GetVersionString", PMMJIP.GetVersionString() == "0.3.0", PMMJIP.GetVersionString())
 
 	TestLink(r)
 	TestCells(r)
@@ -63,6 +63,7 @@ Function Run() Global
 	TestActors(r)
 	TestQuests(r)
 	TestBatch2(r)
+	TestBatch3(r)
 
 	String summary = "PMM JIP self-test: " + r[0] + " passed, " + r[1] + " failed"
 	Note("===== " + summary + " =====")
@@ -261,4 +262,89 @@ Function TestBatch2(Int[] r) Global
 		Check(r, "SetObjectiveText bad index = False", !PMMJIP.SetObjectiveText(q, 9999, "x"))
 	EndIf
 	Note("INFO  not exercised in game: light, texture set, magic effect and cell water setters (need specific forms)")
+EndFunction
+
+Function TestBatch3(Int[] r) Global
+	Actor player = Game.GetPlayer()
+	ActorValue hp = Game.GetHealthAV()
+
+	Check(r, "StringToActorValue(Health) = GetHealthAV", PMMJIP.StringToActorValue("Health") == hp)
+	Check(r, "StringToActorValue(unknown) = None", PMMJIP.StringToActorValue("NoSuchAV_PMM") == None)
+	Check(r, "GetBaseActorValueAlt = GetBaseValue", Near(PMMJIP.GetBaseActorValueAlt(hp, player), player.GetBaseValue(hp)))
+	Check(r, "GetActorProcessingLevel(player) = 0", PMMJIP.GetActorProcessingLevel(player) == 0, PMMJIP.GetActorProcessingLevel(player))
+	Note("INFO  actors by processing level: high " + PMMJIP.GetActorsByProcessingLevel(0).Length + ", low " + PMMJIP.GetActorsByProcessingLevel(3).Length)
+	Check(r, "GetKiller(player) = None", PMMJIP.GetKiller(player) == None)
+	Check(r, "GetActorVelocity >= 0", PMMJIP.GetActorVelocity(player) >= 0.0)
+	Check(r, "GetSkeletonModel not empty", PMMJIP.GetSkeletonModel(player) != "", PMMJIP.GetSkeletonModel(player))
+
+	MagicEffect[] mgefs = PMMJIP.GetActiveMagicEffects(player)
+	Bool allHas = True
+	Int i = 0
+	While i < mgefs.Length
+		allHas = allHas && PMMJIP.ActorHasEffect(player, mgefs[i])
+		i += 1
+	EndWhile
+	Check(r, "GetActiveMagicEffects all pass ActorHasEffect", allHas, mgefs.Length + " effects")
+	Form[] items = PMMJIP.GetActiveEffects(player)
+	Bool allTarget = True
+	i = 0
+	While i < items.Length
+		allTarget = allTarget && PMMJIP.IsSpellTargetAlt(player, items[i])
+		i += 1
+	EndWhile
+	Check(r, "GetActiveEffects all pass IsSpellTargetAlt", allTarget, items.Length + " items")
+
+	Form climate = PMMJIP.GetCurrentClimate()
+	If climate
+		Bool same = True
+		i = 0
+		While i <= 6
+			Int v = PMMJIP.GetClimateTraitNumeric(climate, i)
+			PMMJIP.SetClimateTraitNumeric(climate, i, v)
+			same = same && PMMJIP.GetClimateTraitNumeric(climate, i) == v
+			i += 1
+		EndWhile
+		Check(r, "Set/GetClimateTraitNumeric round trip", same, "sunrise " + PMMJIP.GetClimateTraitNumeric(climate, 0) + "-" + PMMJIP.GetClimateTraitNumeric(climate, 1))
+		Note("INFO  sun texture '" + PMMJIP.GetClimateSunTexture(climate) + "', night sky '" + PMMJIP.GetClimateNightSkyModel(climate) + "'")
+	EndIf
+
+	Weather w = Weather.GetCurrentWeather()
+	If w
+		Int c = PMMJIP.GetWeatherRGBColor(w, 0, 1)
+		PMMJIP.SetWeatherRGBColor(w, 0, 1, c)
+		Check(r, "Set/GetWeatherRGBColor round trip", PMMJIP.GetWeatherRGBColor(w, 0, 1) == c, c)
+		Note("INFO  weather cloud layer 0 '" + PMMJIP.GetWeatherTexture(w, 0) + "', day image space " + PMMJIP.GetWeatherImageSpaceMod(w, 1))
+	EndIf
+
+	Cell here = player.GetParentCell()
+	WorldSpace world = player.GetWorldSpace()
+	If world && !here.IsInterior()
+		Int[] xy = PMMJIP.GetCellCoords()
+		Check(r, "GetExteriorCell(player's coords) = player cell", PMMJIP.GetExteriorCell(world, xy[0], xy[1]) == here)
+	EndIf
+
+	Check(r, "ModelHasBlock empty name = False", !PMMJIP.ModelHasBlock(player, ""))
+	Float rootScale = PMMJIP.GetNifBlockScale(player, "")
+	Check(r, "GetNifBlockScale(root) > 0", rootScale > 0.0, rootScale)
+	String node = ""
+	If PMMJIP.ModelHasBlock(player, "Head")
+		node = "Head"
+	ElseIf PMMJIP.ModelHasBlock(player, "Pelvis")
+		node = "Pelvis"
+	ElseIf PMMJIP.ModelHasBlock(player, "COM")
+		node = "COM"
+	EndIf
+	If node != ""
+		String[] parents = PMMJIP.GetNifBlockParentNodes(player, node)
+		Check(r, "GetNifBlockParentNodes(" + node + ") not empty", parents.Length > 0, parents.Length + " parents")
+		Float s = PMMJIP.GetNifBlockScale(player, node)
+		Float[] t = PMMJIP.GetNifBlockTranslation(player, node)
+		PMMJIP.SetNifBlockScale(player, node, s)
+		PMMJIP.SetNifBlockTranslation(player, node, t[0], t[1], t[2])
+		Utility.Wait(0.2)
+		Float[] t2 = PMMJIP.GetNifBlockTranslation(player, node)
+		Check(r, "Set/GetNifBlock scale + translation round trip", Near(PMMJIP.GetNifBlockScale(player, node), s) && Near(t2[0], t[0]) && Near(t2[1], t[1]) && Near(t2[2], t[2]))
+	Else
+		Note("INFO  no Head/Pelvis/COM node found on the player - node checks skipped")
+	EndIf
 EndFunction

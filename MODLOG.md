@@ -2,6 +2,47 @@
 
 Facts learned while building PMM JIP F4SE. Newest first.
 
+## 2026-12-01: 0.3.0, batch 3 (99 more JIP functions, 163 total)
+
+New modules: `AI.cpp` (actor base setters, combat styles, packages, processing levels, spell
+lists, magic item effects), `Sky.cpp` (climate, weather, water, grass, land textures,
+activators), `Effects.cpp` (active effects, enchantments, addiction, decal data, perks) and
+`Nodes.cpp` (nif blocks).
+
+**Nif blocks.** Getters read `TESObjectREFR::Get3D(firstPerson)` and `GetObjectByName`
+directly. Setters go through `F4SE::GetTaskInterface()->AddTask` so the scene graph is only
+edited on the main thread (JIP's commands already run there; Papyrus natives don't). The task
+holds a `NiPointer<TESObjectREFR>`, looks the node up again when it runs, edits `local`, then
+calls `NiAVObject::Update(NiUpdateData{})`. Rotation uses `NiMatrix3::To/FromEulerAnglesXYZ` in
+degrees; JIP used FNV's pitch-roll-yaw helpers, so mixed-axis readings can differ.
+
+**Where FO4 numbering replaced JIP's**
+| Function | Why |
+|---|---|
+| Get/SetCombatStyleTraitNumeric | FO4 CSTY layout differs; ids 0-47 follow FO4 record order (table in PMMJIP.psc) |
+| Get/SetWeatherRGBColor | FO4 has 19 colour types x 8 times of day (FNV 10 x 6). Colours keep JIP's RRRGGGBBB decimal packing; FO4 stores R in the low byte |
+| Get/SetWeatherImageSpaceMod | FO4 weathers hold an image space per time of day, not an image space modifier |
+| Get/SetWeatherTexture | 32 cloud layers (FNV 4) |
+| Get/SetWaterNoiseTexture | 3 noise layers, extra optional index |
+| GetWaterFormEffect | FNV drink effect = FO4 `consumeSpell` |
+| GetAddictionEffect | FNV withdrawal effect = FO4 `addictionItem` |
+| StringToActorValue | FO4 actor values are forms: returns the AVIF by editor ID instead of a code |
+| GetLandTextureTraitNumeric | id 0 (havok material number) has no FO4 equivalent (material type form) |
+
+Same layout as FNV, ported as-is: climate TNAM traits (0-6), grass DATA traits (0-9), decal
+data traits (0-8), effect item magnitude/area/duration, idle loop min/max, actor leveling data.
+
+**CommonLibF4 bug found.** `BSSimpleList<T>::begin() const` and `cbegin()` have no return
+statement (C4716 when instantiated). Range-for over a non-const list works; use `before_begin()`,
+`begin()` and `end()` on a non-const list, and `insert_after(before_begin(), x)` to prepend. The
+list keeps its first element inline in `_root`; `erase_after(before_begin())` handles that by
+moving the second node into the root (checked in the source).
+
+**Not ported, with reasons** (in docs/FUNCTION_MAP.md): 17 `SetOn*EventHandler` need an
+event-dispatch system; 16 more are New Vegas systems (age races, reputation, FNV load-screen
+types, dive breath, DT, unarmed effect). `GetAddictionChance` falls in Big Iron's Items area
+by the shared rules, so PMM doesn't bind it. `GetNumEffects` is covered by F4SE.
+
 ## 2026-12-01: 0.2.0, batch 2 (31 more JIP functions)
 
 | Function | JIP behaviour (file) | FO4 port |

@@ -149,3 +149,205 @@ String Function GetTextureSetTexture(TextureSet akSet, Int aiMap) Global Native
 ; FO4 flag bits 0-15 (0 no specular, 1 facegen tinting, 2 model-space normals).
 Bool Function GetTextureSetFlag(TextureSet akSet, Int aiFlag) Global Native
 Function SetTextureSetFlag(TextureSet akSet, Int aiFlag, Bool abValue) Global Native
+
+; =========================================================================================
+; 0.3.0
+; =========================================================================================
+
+; ---- Actor base data setters (JIP SetRaceVoice, SetDeathItem, SetBaseFactionRank, templates, leveling)
+Function SetRaceVoice(Race akRace, VoiceType akVoice, Bool abFemale = False) Global Native
+; None clears the death item.
+Function SetDeathItem(LeveledItem akItem, Actor akActor, ActorBase akBase = None) Global Native
+; Adds the faction to the base record if missing; aiRank -1 removes it.
+Function SetBaseFactionRank(Faction akFaction, Int aiRank, Actor akActor, ActorBase akBase = None) Global Native
+; "Use template" flag mask: 1 traits, 2 stats, 4 factions, 8 spells, 16 AI data, 32 AI packages,
+; 128 base data, 256 inventory, 512 script, 1024 def pack list, 2048 attack data, 4096 keywords.
+Bool Function GetActorTemplateFlag(Int aiFlagMask, Actor akActor, ActorBase akBase = None) Global Native
+Function SetActorTemplateFlag(Int aiFlagMask, Bool abValue, Actor akActor, ActorBase akBase = None) Global Native
+; JIP LNSetActorTemplate: an ActorBase or leveled character list, or None to clear.
+Function SetActorTemplate(Form akTemplate, Actor akActor, ActorBase akBase = None) Global Native
+; aiID: 0 level (the multiplier when "PC level mult" is set), 1 calc min level, 2 calc max level.
+Float Function GetActorLevelingData(Int aiID, Actor akActor, ActorBase akBase = None) Global Native
+Function SetActorLevelingData(Int aiID, Float afValue, Actor akActor, ActorBase akBase = None) Global Native
+; Skeleton model path of the actor's race for its sex.
+String Function GetSkeletonModel(Actor akActor, ActorBase akBase = None) Global Native
+
+; ---- Perks and idles ------------------------------------------------------------------------
+; aiFlag: 0 trait, 1 playable, 2 hidden.
+Function SetPerkFlag(Perk akPerk, Int aiFlag, Bool abValue) Global Native
+Function SetPerkLevel(Perk akPerk, Int aiLevel) Global Native
+Int Function GetPerkEntryCount(Perk akPerk) Global Native
+; Perks on the base record (the player's chosen perks aren't read yet).
+Perk[] Function GetAllPerks(Actor akActor, ActorBase akBase = None) Global Native
+Function SetIdleAnimPath(Idle akIdle, String asPath) Global Native
+Int Function GetIdleLoopTimes(Idle akIdle, Bool abMax = False) Global Native
+Function SetIdleLoopTimes(Idle akIdle, Int aiTimes, Bool abMax = False) Global Native
+
+; ---- Combat styles --------------------------------------------------------------------------
+; Flags (bit index): 0 dueling, 1 flanking, 2 allow dual wielding, 3 charging, 4 melee retarget.
+Bool Function GetCombatStyleFlag(CombatStyle akStyle, Int aiFlag) Global Native
+Function SetCombatStyleFlag(CombatStyle akStyle, Int aiFlag, Bool abValue) Global Native
+; FO4 numbering (record order; JIP's FNV ids don't apply):
+;  General  0 offensive, 1 defensive, 2 group offensive, 3 melee score, 4 magic score,
+;           5 ranged score, 6 shout score, 7 unarmed score, 8 staff score, 9 avoid threat,
+;           10 dodge threat, 11 evade threat
+;  Melee    12 attack incapacitated, 13 power attack incapacitated, 14 power attack blocking,
+;           15 bash, 16 bash recoiled, 17 bash attack, 18 bash power attack, 19 special attack,
+;           20 block when incapacitated, 21 attack when incapacitated
+;  Ranged   22 accuracy
+;  Close    23 circle, 24 fallback, 25 flank distance, 26 stalk time, 27 charge distance,
+;           28 flip/throw chance, 29 sprint charge chance, 30 sideswipe chance,
+;           31 disengage chance, 32 flank variance
+;  Long     33 strafe, 34 adjust range, 35 crouch, 36 wait, 37 range
+;  Cover    38 cover search distance
+;  Flight   39 hover, 40 dive bomb, 41 ground attack, 42 hover time, 43 ground attack time,
+;           44 perch attack, 45 perch attack time, 46 flying attack
+;  47 throw max targets (whole number)
+Float Function GetCombatStyleTraitNumeric(CombatStyle akStyle, Int aiTrait) Global Native
+Function SetCombatStyleTraitNumeric(CombatStyle akStyle, Int aiTrait, Float afValue) Global Native
+
+; ---- Packages and runtime actor state ------------------------------------------------------
+Bool Function GetPackageFlag(Package akPackage, Int aiFlag) Global Native
+Function SetPackageFlag(Package akPackage, Int aiFlag, Bool abValue) Global Native
+; None if the actor is alive or the killer is unknown.
+Actor Function GetKiller(Actor akActor) Global Native
+; 0 high, 1 middle high, 2 middle low, 3 low; -1 if the actor isn't being processed.
+Int Function GetActorProcessingLevel(Actor akActor) Global Native
+Actor[] Function GetActorsByProcessingLevel(Int aiLevel) Global Native
+; Any faction on the actor's base record is in the list.
+Bool Function GetInFactionList(Actor akActor, FormList akList) Global Native
+; Units per second; asAxis "X", "Y" or "Z", or "" for the total speed.
+Float Function GetActorVelocity(Actor akActor, String asAxis = "") Global Native
+; Actor values are forms in FO4: returns the ActorValue with this editor ID, or None.
+ActorValue Function StringToActorValue(String asEditorID) Global Native
+Float Function GetBaseActorValueAlt(ActorValue akAV, Actor akActor, ActorBase akBase = None) Global Native
+Function ModBaseActorValue(Actor akActor, ActorValue akAV, Float afDelta) Global Native
+
+; ---- Active effects and spell lists --------------------------------------------------------
+Bool Function ActorHasEffect(Actor akActor, MagicEffect akEffect) Global Native
+; Items with an effect running on the actor. aiFilter: 1 enchantments, 2 spells,
+; 4 potions/food (add together); 0 = all.
+Form[] Function GetActiveEffects(Actor akActor, Int aiFilter = 0) Global Native
+; PMM addition: base magic effects running on the actor.
+MagicEffect[] Function GetActiveMagicEffects(Actor akActor) Global Native
+; akItem: a spell, potion, enchantment or other magic item.
+Bool Function IsSpellTargetAlt(Actor akActor, Form akItem) Global Native
+Bool Function IsSpellTargetList(Actor akActor, FormList akList) Global Native
+; Spells on the base record's spell list.
+Int Function GetNumActorEffects(Actor akActor, ActorBase akBase = None) Global Native
+Spell Function GetNthActorEffect(Int aiIndex, Actor akActor, ActorBase akBase = None) Global Native
+; Only bases that already have a spell list can be changed. Returns whether it changed.
+Bool Function AddBaseEffectListEffect(Spell akSpell, Actor akActor, ActorBase akBase = None) Global Native
+Bool Function RemoveBaseEffectListEffect(Spell akSpell, Actor akActor, ActorBase akBase = None) Global Native
+
+; ---- Magic item effects (akItem: spell, potion, enchantment... passed as Form) --------------
+MagicEffect Function GetNthEffectBase(Form akItem, Int aiIndex) Global Native
+Function SetNthEffectBase(Form akItem, Int aiIndex, MagicEffect akEffect) Global Native
+; aiTrait: 0 magnitude, 1 area, 2 duration. Applies to effects cast afterwards.
+Float Function GetNthEffectTraitNumeric(Form akItem, Int aiIndex, Int aiTrait) Global Native
+Function SetNthEffectTraitNumeric(Form akItem, Int aiIndex, Int aiTrait, Float afValue) Global Native
+; Sets (or with None clears) an armor or weapon's base enchantment.
+Bool Function SetObjectEffect(Form akArmorOrWeapon, Enchantment akEnchantment) Global Native
+Spell Function GetAddictionEffect(Potion akItem) Global Native
+Function SetAddictionEffect(Potion akItem, Spell akSpell) Global Native
+
+; ---- Climate (forms passed as Form) ---------------------------------------------------------
+String Function GetClimateSunTexture(Form akClimate) Global Native
+Function SetClimateSunTexture(Form akClimate, String asPath) Global Native
+String Function GetClimateSunGlareTexture(Form akClimate) Global Native
+Function SetClimateSunGlareTexture(Form akClimate, String asPath) Global Native
+String Function GetClimateNightSkyModel(Form akClimate) Global Native
+Function SetClimateNightSkyModel(Form akClimate, String asPath) Global Native
+; 0 sunrise begin, 1 sunrise end, 2 sunset begin, 3 sunset end (minutes after midnight,
+; 10-minute steps), 4 volatility, 5 moon flags, 6 moon phase length (days).
+Int Function GetClimateTraitNumeric(Form akClimate, Int aiTrait) Global Native
+Function SetClimateTraitNumeric(Form akClimate, Int aiTrait, Int aiValue) Global Native
+; Switches the sky to this climate now (until the game picks the area's climate again).
+Function SetCurrentClimate(Form akClimate) Global Native
+
+; ---- Weather --------------------------------------------------------------------------------
+; Cloud layer textures, layers 0-31.
+String Function GetWeatherTexture(Weather akWeather, Int aiLayer) Global Native
+Function SetWeatherTexture(Weather akWeather, Int aiLayer, String asPath) Global Native
+; Colours as RRRGGGBBB (e.g. 255128000). FO4 types: 0 sky upper, 1 fog near, 2 unused,
+; 3 ambient, 4 sunlight, 5 sun, 6 stars, 7 sky lower, 8 horizon, 9 effect lighting,
+; 10 cloud LOD diffuse, 11 cloud LOD ambient, 12 fog far, 13 sky statics, 14 water multiplier,
+; 15 sun glare, 16 moon glare, 17 fog near high, 18 fog far high.
+; Times: 0 sunrise, 1 day, 2 sunset, 3 night, 4 early sunrise, 5 late sunrise,
+; 6 early sunset, 7 late sunset.
+Int Function GetWeatherRGBColor(Weather akWeather, Int aiType, Int aiTime) Global Native
+Function SetWeatherRGBColor(Weather akWeather, Int aiType, Int aiTime, Int aiRGB) Global Native
+; FO4 weathers use an image space per time of day (0-7, as above); returned as Form.
+Form Function GetWeatherImageSpaceMod(Weather akWeather, Int aiTime) Global Native
+Function SetWeatherImageSpaceMod(Weather akWeather, Int aiTime, Form akImageSpace) Global Native
+
+; ---- Water forms (passed as Form) -----------------------------------------------------------
+; JIP's drink effect = FO4's consume spell.
+Spell Function GetWaterFormEffect(Form akWater) Global Native
+Function SetWaterFormEffect(Form akWater, Spell akSpell) Global Native
+; PMM addition: spell applied on contact.
+Spell Function GetWaterContactEffect(Form akWater) Global Native
+Sound Function GetWaterSound(Form akWater) Global Native
+Function SetWaterSound(Form akWater, Sound akSound) Global Native
+; Noise layers 0-2.
+String Function GetWaterNoiseTexture(Form akWater, Int aiLayer = 0) Global Native
+Function SetWaterNoiseTexture(Form akWater, String asPath, Int aiLayer = 0) Global Native
+
+; ---- Grass and land textures (passed as Form) ------------------------------------------------
+String Function GetGrassModel(Form akGrass) Global Native
+Function SetGrassModel(Form akGrass, String asPath) Global Native
+; 0 density, 1 min slope, 2 max slope, 3 units from water, 4 water condition type,
+; 5 position range, 6 height range, 7 colour range, 8 wave period, 9 flags.
+Float Function GetGrassTraitNumeric(Form akGrass, Int aiTrait) Global Native
+Function SetGrassTraitNumeric(Form akGrass, Int aiTrait, Float afValue) Global Native
+TextureSet Function GetLandTextureTextureSet(Form akLandTexture) Global Native
+Function SetLandTextureTextureSet(Form akLandTexture, TextureSet akSet) Global Native
+Int Function GetLandTextureNumGrasses(Form akLandTexture) Global Native
+Form Function GetLandTextureNthGrass(Form akLandTexture, Int aiIndex) Global Native
+Bool Function LandTextureAddGrass(Form akLandTexture, Form akGrass) Global Native
+Bool Function LandTextureRemoveGrass(Form akLandTexture, Form akGrass) Global Native
+; 1 friction, 2 restitution, 3 specular exponent (0-255). JIP's 0 (material) isn't available.
+Int Function GetLandTextureTraitNumeric(Form akLandTexture, Int aiTrait) Global Native
+Function SetLandTextureTraitNumeric(Form akLandTexture, Int aiTrait, Int aiValue) Global Native
+
+; ---- Activators -----------------------------------------------------------------------------
+Sound Function GetActivatorSoundLooping(Activator akActivator) Global Native
+Function SetActivatorSoundLooping(Activator akActivator, Sound akSound) Global Native
+Sound Function GetActivatorSoundActivate(Activator akActivator) Global Native
+Function SetActivatorSoundActivate(Activator akActivator, Sound akSound) Global Native
+Form Function GetActivatorWaterType(Activator akActivator) Global Native
+Function SetActivatorWaterType(Activator akActivator, Form akWater) Global Native
+
+; ---- Cells ----------------------------------------------------------------------------------
+; The exterior cell at grid x, y, if the game has created it; None otherwise.
+Cell Function GetExteriorCell(WorldSpace akWorld, Int aiX, Int aiY) Global Native
+
+; ---- Texture set decal data -----------------------------------------------------------------
+; 0 min width, 1 max width, 2 min height, 3 max height, 4 depth, 5 shininess,
+; 6 parallax scale, 7 parallax passes, 8 colour (RRRGGGBBB). 0 without decal data.
+Float Function GetTextureSetTraitNumeric(TextureSet akSet, Int aiTrait) Global Native
+Function SetTextureSetTraitNumeric(TextureSet akSet, Int aiTrait, Float afValue) Global Native
+
+; ---- Nif blocks in a reference's loaded 3D ---------------------------------------------------
+; asNode: node name ("" = the model root). abFirstPerson: the player's first-person model.
+; Setters are queued and run on the game's main thread within a frame. Changes last until
+; the reference's 3D reloads.
+Bool Function ModelHasBlock(ObjectReference akRef, String asNode) Global Native
+; [x, y, z], relative to the parent node unless abWorld.
+Float[] Function GetNifBlockTranslation(ObjectReference akRef, String asNode, Bool abWorld = False, Bool abFirstPerson = False) Global Native
+; aiMode 0 = set, 1 = add.
+Function SetNifBlockTranslation(ObjectReference akRef, String asNode, Float afX, Float afY, Float afZ, Int aiMode = 0, Bool abFirstPerson = False) Global Native
+; Degrees, XYZ Euler order (JIP used FNV's pitch-roll-yaw order).
+Float[] Function GetNifBlockRotation(ObjectReference akRef, String asNode, Bool abWorld = False, Bool abFirstPerson = False) Global Native
+; aiMode 0 = set, 1 = rotate further.
+Function SetNifBlockRotation(ObjectReference akRef, String asNode, Float afX, Float afY, Float afZ, Int aiMode = 0, Bool abFirstPerson = False) Global Native
+Float Function GetNifBlockScale(ObjectReference akRef, String asNode, Bool abFirstPerson = False) Global Native
+Function SetNifBlockScale(ObjectReference akRef, String asNode, Float afScale, Bool abFirstPerson = False) Global Native
+; Node flag bits 0-31 (bit 0 = hidden).
+Bool Function GetNifBlockFlag(ObjectReference akRef, String asNode, Int aiFlag, Bool abFirstPerson = False) Global Native
+Function SetNifBlockFlag(ObjectReference akRef, String asNode, Int aiFlag, Bool abValue, Bool abFirstPerson = False) Global Native
+; Parent node names, nearest first.
+String[] Function GetNifBlockParentNodes(ObjectReference akRef, String asNode, Bool abFirstPerson = False) Global Native
+Function RenameNifBlock(ObjectReference akRef, String asNode, String asNewName, Bool abFirstPerson = False) Global Native
+; Detaches the node and its children. Not the root.
+Function RemoveNifBlock(ObjectReference akRef, String asNode, Bool abFirstPerson = False) Global Native

@@ -56,6 +56,23 @@ namespace PMMJIP::Papyrus
 			}
 		}
 
+		// The exterior cell at grid (x, y) in the worldspace, if the game has created it (cells
+		// far from the player may not exist yet). Searches by coordinates rather than relying
+		// on the cell map's key format.
+		RE::TESObjectCELL* GetExteriorCell(Static, RE::TESWorldSpace* a_world, std::int32_t a_x, std::int32_t a_y)
+		{
+			if (!a_world) {
+				return nullptr;
+			}
+			for (const auto& [key, cell] : a_world->cellMap) {
+				if (cell && cell->IsExterior() && cell->cellData.exterior &&
+					cell->cellData.exterior->cellX == a_x && cell->cellData.exterior->cellY == a_y) {
+					return cell;
+				}
+			}
+			return nullptr;
+		}
+
 		// ---- Worldspace flags -------------------------------------------------------------
 
 		// Bits 0-7 of the WRLD DATA flags, as in JIP.
@@ -227,6 +244,7 @@ namespace PMMJIP::Papyrus
 		a_vm.BindNativeMethod(SCRIPT_NAME, "SetCellWaterForm", SetCellWaterForm);
 		a_vm.BindNativeMethod(SCRIPT_NAME, "GetWorldspaceWaterType", GetWorldspaceWaterType);
 		a_vm.BindNativeMethod(SCRIPT_NAME, "SetWorldspaceWaterType", SetWorldspaceWaterType);
+		a_vm.BindNativeMethod(SCRIPT_NAME, "GetExteriorCell", GetExteriorCell);
 		a_vm.BindNativeMethod(SCRIPT_NAME, "GetWorldspaceFlag", GetWorldspaceFlag);
 		a_vm.BindNativeMethod(SCRIPT_NAME, "SetWorldspaceFlag", SetWorldspaceFlag);
 		a_vm.BindNativeMethod(SCRIPT_NAME, "GetLightFlag", GetLightFlag);

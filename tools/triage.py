@@ -51,7 +51,125 @@ PORTED = {
     "SetObjectiveText": "SetObjectiveText (plain text)",
     "GetTextureSetTexture": "GetTextureSetTexture", "GetTextureSetFlag": "GetTextureSetFlag (FO4 bits)",
     "SetTextureSetFlag": "SetTextureSetFlag (FO4 bits)",
+    # --- 0.3.0 ---
+    "ActorHasEffect": "ActorHasEffect",
+    "AddBaseEffectListEffect": "AddBaseEffectListEffect",
+    "GetActivatorSoundActivate": "GetActivatorSoundActivate",
+    "GetActivatorSoundLooping": "GetActivatorSoundLooping",
+    "GetActivatorWaterType": "GetActivatorWaterType",
+    "GetActiveEffects": "GetActiveEffects",
+    "GetActorLevelingData": "GetActorLevelingData",
+    "GetActorProcessingLevel": "GetActorProcessingLevel",
+    "GetActorTemplateFlag": "GetActorTemplateFlag",
+    "GetActorVelocity": "GetActorVelocity",
+    "GetActorsByProcessingLevel": "GetActorsByProcessingLevel",
+    "GetAddictionEffect": "GetAddictionEffect",
+    "GetAllPerks": "GetAllPerks (base record)",
+    "GetBaseActorValueAlt": "GetBaseActorValueAlt",
+    "GetClimateNightSkyModel": "GetClimateNightSkyModel",
+    "GetClimateSunGlareTexture": "GetClimateSunGlareTexture",
+    "GetClimateSunTexture": "GetClimateSunTexture",
+    "GetClimateTraitNumeric": "GetClimateTraitNumeric",
+    "GetCombatStyleFlag": "GetCombatStyleFlag",
+    "GetCombatStyleTraitNumeric": "GetCombatStyleTraitNumeric (FO4 ids)",
+    "GetExteriorCell": "GetExteriorCell",
+    "GetGrassModel": "GetGrassModel",
+    "GetGrassTraitNumeric": "GetGrassTraitNumeric",
+    "GetIdleLoopTimes": "GetIdleLoopTimes",
+    "GetInFactionList": "GetInFactionList",
+    "GetKiller": "GetKiller",
+    "GetLandTextureNthGrass": "GetLandTextureNthGrass",
+    "GetLandTextureNumGrasses": "GetLandTextureNumGrasses",
+    "GetLandTextureTextureSet": "GetLandTextureTextureSet",
+    "GetNifBlockFlag": "GetNifBlockFlag",
+    "GetNifBlockParentNodes": "GetNifBlockParentNodes",
+    "GetNifBlockRotation": "GetNifBlockRotation (XYZ Euler)",
+    "GetNifBlockScale": "GetNifBlockScale",
+    "GetNifBlockTranslation": "GetNifBlockTranslation",
+    "GetNthActorEffect": "GetNthActorEffect",
+    "GetNthEffectBase": "GetNthEffectBase",
+    "GetNthEffectTraitNumeric": "GetNthEffectTraitNumeric",
+    "GetNumActorEffects": "GetNumActorEffects",
+    "GetPackageFlag": "GetPackageFlag",
+    "GetPerkEntryCount": "GetPerkEntryCount",
+    "GetSkeletonModel": "GetSkeletonModel",
+    "GetTextureSetTraitNumeric": "GetTextureSetTraitNumeric",
+    "GetWaterFormEffect": "GetWaterFormEffect",
+    "GetWaterNoiseTexture": "GetWaterNoiseTexture",
+    "GetWaterSound": "GetWaterSound",
+    "GetWeatherImageSpaceMod": "GetWeatherImageSpaceMod (FO4 image space)",
+    "GetWeatherRGBColor": "GetWeatherRGBColor (FO4 types/times)",
+    "GetWeatherTexture": "GetWeatherTexture",
+    "ModelHasBlock": "ModelHasBlock",
+    "RemoveBaseEffectListEffect": "RemoveBaseEffectListEffect",
+    "SetActivatorSoundActivate": "SetActivatorSoundActivate",
+    "SetActivatorSoundLooping": "SetActivatorSoundLooping",
+    "SetActivatorWaterType": "SetActivatorWaterType",
+    "SetActorLevelingData": "SetActorLevelingData",
+    "SetActorTemplateFlag": "SetActorTemplateFlag",
+    "SetAddictionEffect": "SetAddictionEffect",
+    "SetBaseFactionRank": "SetBaseFactionRank",
+    "SetClimateNightSkyModel": "SetClimateNightSkyModel",
+    "SetClimateSunGlareTexture": "SetClimateSunGlareTexture",
+    "SetClimateSunTexture": "SetClimateSunTexture",
+    "SetClimateTraitNumeric": "SetClimateTraitNumeric",
+    "SetCombatStyleFlag": "SetCombatStyleFlag",
+    "SetCombatStyleTraitNumeric": "SetCombatStyleTraitNumeric (FO4 ids)",
+    "SetCurrentClimate": "SetCurrentClimate",
+    "SetDeathItem": "SetDeathItem",
+    "SetGrassModel": "SetGrassModel",
+    "SetGrassTraitNumeric": "SetGrassTraitNumeric",
+    "SetIdleAnimPath": "SetIdleAnimPath",
+    "SetIdleLoopTimes": "SetIdleLoopTimes",
+    "SetLandTextureTextureSet": "SetLandTextureTextureSet",
+    "SetNifBlockFlag": "SetNifBlockFlag",
+    "SetNifBlockRotation": "SetNifBlockRotation (XYZ Euler)",
+    "SetNifBlockScale": "SetNifBlockScale",
+    "SetNifBlockTranslation": "SetNifBlockTranslation",
+    "SetNthEffectBase": "SetNthEffectBase",
+    "SetNthEffectTraitNumeric": "SetNthEffectTraitNumeric",
+    "SetObjectEffect": "SetObjectEffect",
+    "SetPackageFlag": "SetPackageFlag",
+    "SetPerkFlag": "SetPerkFlag",
+    "SetPerkLevel": "SetPerkLevel",
+    "SetRaceVoice": "SetRaceVoice",
+    "SetTextureSetTraitNumeric": "SetTextureSetTraitNumeric",
+    "SetWaterFormEffect": "SetWaterFormEffect",
+    "SetWaterNoiseTexture": "SetWaterNoiseTexture",
+    "SetWaterSound": "SetWaterSound",
+    "SetWeatherImageSpaceMod": "SetWeatherImageSpaceMod (FO4 image space)",
+    "SetWeatherRGBColor": "SetWeatherRGBColor (FO4 types/times)",
+    "SetWeatherTexture": "SetWeatherTexture",
+    "StringToActorValue": "StringToActorValue (returns ActorValue form)",
+    "LNSetActorTemplate": "SetActorTemplate",
+    "ModBaseActorValue": "ModBaseActorValue",
+    "IsSpellTargetAlt": "IsSpellTargetAlt",
+    "IsSpellTargetList": "IsSpellTargetList",
+    "GetLandTextureTraitNumeric": "GetLandTextureTraitNumeric",
+    "SetLandTextureTraitNumeric": "SetLandTextureTraitNumeric",
+    "LandTextureAddGrass": "LandTextureAddGrass",
+    "LandTextureRemoveGrass": "LandTextureRemoveGrass",
+    "RenameNifBlock": "RenameNifBlock",
+    "RemoveNifBlock": "RemoveNifBlock",
 }
+
+
+# JIP functions in PMM's areas for New Vegas systems FO4 doesn't have (on top of Big Iron's
+# FNV_ONLY patterns).
+PMM_FNV_ONLY = {
+    "GetRaceAgeRace": "FNV age races", "SetRaceAgeRace": "FNV age races",
+    "GetMapMarkerRep": "FNV reputation", "SetMapMarkerRep": "FNV reputation",
+    "GetLoadScreenType": "FNV load-screen types", "SetLoadScreenType": "FNV load-screen types",
+    "GetLoadScreenTypeTextRGB": "FNV load-screen types", "SetLoadScreenTypeTextRGB": "FNV load-screen types",
+    "GetLoadScreenTexture": "FO4 load screens are 3D models", "SetLoadScreenTexture": "FO4 load screens are 3D models",
+    "GetActorDiveBreath": "FNV underwater breath", "SetActorDiveBreath": "FNV underwater breath",
+    "GetArmorEffectiveDT": "FNV damage threshold", "ToggleDetectionFix": "patch for an FNV bug",
+    "GetActorUnarmedEffect": "FNV unarmed effect", "SetActorUnarmedEffect": "FNV unarmed effect",
+}
+
+# Need an event-dispatch system (JIP's SetOn*EventHandler); FO4 Papyrus already has native
+# events for several of these (OnHit, OnCripple, menu events...).
+NEEDS_EVENTS = "SetOn"
 
 
 def load_big_iron(path: Path):
@@ -81,6 +199,10 @@ def main() -> None:
             rows.append((n, "Vanilla/F4SE", bi.VANILLA[n], area))
         elif any(__import__("re").search(p, n) for p in bi.FNV_ONLY):
             rows.append((n, "FNV-only", "", area))
+        elif n in PMM_FNV_ONLY:
+            rows.append((n, "FNV-only", PMM_FNV_ONLY[n], area))
+        elif n.startswith(NEEDS_EVENTS):
+            rows.append((n, "Needs events", "event-handler system not built yet", area))
         else:
             rows.append((n, "Planned", "", area))
 
@@ -100,13 +222,16 @@ def main() -> None:
         "Everything else (and all JohnnyGuitar functions) belongs to Big Iron; see its",
         "docs/FUNCTION_MAP.md. Generated by `tools/triage.py`; edit that script, not this file.",
         "",
+        "Planned = has an FO4 counterpart but needs engine internals CommonLibF4 doesn't map yet",
+        "(reverse engineering), or game-thread work beyond plain data edits.",
+        "",
         "| Status | Count |",
         "|---|---|",
     ]
-    for s in ["Ported", "Planned", "Vanilla/F4SE", "FNV-only"]:
+    for s in ["Ported", "Planned", "Needs events", "Vanilla/F4SE", "FNV-only"]:
         out.append(f"| {s} | {counts[s]} |")
     out.append("")
-    for status in ["Ported", "Planned", "Vanilla/F4SE", "FNV-only"]:
+    for status in ["Ported", "Planned", "Needs events", "Vanilla/F4SE", "FNV-only"]:
         group = [r for r in rows if r[1] == status]
         if not group:
             continue
