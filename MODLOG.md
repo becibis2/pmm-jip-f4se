@@ -2,6 +2,13 @@
 
 Facts learned while building PMM JIP F4SE. Newest first.
 
+## 2026-12-01: startup crash fixed
+
+`RegisterListener(cb, "BigIron")` during load crashed inside F4SE 0.7.9 (`LookupHandleFromName` ->
+`_stricmp(null)`): plugin names are only filled in by `LoadComplete`, after every plugin loads.
+PMM JIP now listens with a null sender and checks `msg->sender` itself. This replaces the
+registration step described under "Link to Big Iron" below.
+
 ## 2026-12-01: 0.3.0, batch 3 (99 more JIP functions, 163 total)
 
 New modules: `AI.cpp` (actor base setters, combat styles, packages, processing levels, spell

@@ -9,7 +9,8 @@ namespace PMMJIP::BigIronLink
 
 		void OnBigIronMessage(F4SE::MessagingInterface::Message* a_msg)
 		{
-			if (!a_msg || a_msg->type != BigIronAPI::kMessage_Interface || !a_msg->data) {
+			if (!a_msg || a_msg->type != BigIronAPI::kMessage_Interface || !a_msg->data ||
+				!a_msg->sender || _stricmp(a_msg->sender, BigIronAPI::kPluginName) != 0) {
 				return;
 			}
 			if (a_msg->dataLen < sizeof(BigIronAPI::Interface001)) {
@@ -28,7 +29,10 @@ namespace PMMJIP::BigIronLink
 
 	void Install(const F4SE::MessagingInterface& a_messaging)
 	{
-		if (!a_messaging.RegisterListener(OnBigIronMessage, BigIronAPI::kPluginName)) {
+		// Don't pass a plugin name here: F4SE 0.7.9 leaves every name null until all plugins have
+		// loaded, so a lookup during F4SEPlugin_Load crashes in _stricmp. A null sender listens to
+		// all plugins (the list is sized before any loads); OnBigIronMessage filters by sender.
+		if (!a_messaging.RegisterListener(OnBigIronMessage, std::string_view{})) {
 			REX::WARN("Could not listen for Big Iron messages");
 		}
 	}
