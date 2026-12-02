@@ -2,6 +2,58 @@
 
 Facts learned while building PMM JIP F4SE. Newest first.
 
+## 2026-12-02: 0.5.2, return type fix
+
+Self-test in game: 59 of 59 passed.
+
+- First full in-game test found that forms returned as `Form` were refused ("Mismatched types") when
+  the game already held an object of a more exact type (a quest, the player). CommonLibF4 stores that
+  object's type; the game's own code stores the declared one. Fixed in src/RE/B/BSScriptUtil.h.
+
+## 2026-12-02: 0.5.1, fix for the self-test crash
+
+- `cgf "PMMJIPTest.Run"` crashed in GetCurrentClimate. CommonLibF4 5bf0ee9 declares the two
+  `IVirtualMachine::CreateObject` overloads in the wrong order, so it called vtable slot 16 (3
+  arguments) instead of 17. Any native returning a form with no script object yet could crash.
+  Confirmed in Fallout4.exe: CastObject itself uses slot 17 (call [rax+B8]). Fixed by the
+  corrected header copy in src/RE/B, which must come before CommonLibF4 in the include path.
+- `Actor` has no TYPE_ID and inherited ObjectReference's, so 35 natives failed to bind (see
+  Papyrus.0.log). Fixed by the GetVMTypeID<Actor> specialization in pch.h.
+- Big Iron uses the same CommonLibF4 commit and has both problems.
+
+## 2026-12-02: 0.5.0, perk entries (9 more JIP functions, 196 total)
+
+The JIP archive (57.30) is the release the source clone already matches; its INI holds only New
+Vegas patches. So the layouts below come from Fallout4.exe 1.11.240, found through RTTI. Not
+tested in game.
+
+| Class | Vtable RVA | Fields |
+|---|---|---|
+| BGSQuestPerkEntry | 24D2368 | quest 10, stage (u16) 18 |
+| BGSAbilityPerkEntry | 24D23D8 | ability 10 |
+| BGSEntryPointPerkEntry (size 30) | 24D2448 | entry point 10, function 11, condition tabs 12, function data 18, conditions 20, perk 28 |
+| BGSEntryPointFunctionDataOneValue | 24D0570 | float 18 |
+| BGSEntryPointFunctionDataTwoValue | 24D05A8 | floats 18, 1C |
+| BGSEntryPointFunctionDataLeveledList | 24D0618 | list 18 |
+| BGSEntryPointFunctionDataSpellItem | 24D0650 | spell 18 |
+| BGSEntryPointFunctionDataActivateChoice | 24D06F8 | label 18, spell 20, flags 28 |
+| ExtraCellImageSpace | 246FD58 | image space 18 |
+| ExtraNorthRotation | 246FDB8 | float 18 |
+
+Not ported: `SetNthPerkEntryFunction` (changing an entry point on a live perk may desync the
+game's perk lists) and `SetNthPerkEntryString`.
+
+## 2026-12-01: 0.4.0, batch 4 (24 more JIP functions, 187 total)
+
+New module `Batch4.cpp`, plus the additions GetWaterColor/SetWaterColor (RRRGGGBBB doesn't fit a
+float). Image space, water and weather trait ids follow FO4's record order. Not tested in game.
+
+- Climate weather-list edits are queued to the main thread; removed entries aren't freed.
+- `GetCellImageSpace` and `GetCellNorthRotation` read the value at 0x18 of extra data CommonLibF4
+  has no class for. Confirmed from both constructors in Fallout4.exe (see 0.5.0).
+- `GetObjectiveTargets` doesn't test target conditions.
+- `GetImageSpaceModTrait` covers ids 0-2 and 64-67; the animated curves aren't ported.
+- `GetPlayerPerks` asks the engine for the rank of every perk form.
 ## 2026-12-01: startup crash fixed
 
 `RegisterListener(cb, "BigIron")` during load crashed inside F4SE 0.7.9 (`LookupHandleFromName` ->

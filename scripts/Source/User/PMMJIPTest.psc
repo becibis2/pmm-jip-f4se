@@ -55,7 +55,7 @@ Function Run() Global
 		Debug.MessageBox("PMMJIP.dll is not loaded (GetVersion returned " + ver + "). Check f4se.log.")
 		Return
 	EndIf
-	Check(r, "GetVersionString", PMMJIP.GetVersionString() == "0.3.0", PMMJIP.GetVersionString())
+	Check(r, "GetVersionString", PMMJIP.GetVersionString() == "0.5.2", PMMJIP.GetVersionString())
 
 	TestLink(r)
 	TestCells(r)
@@ -64,6 +64,8 @@ Function Run() Global
 	TestQuests(r)
 	TestBatch2(r)
 	TestBatch3(r)
+	TestBatch4(r)
+	TestPerkEntries(r)
 
 	String summary = "PMM JIP self-test: " + r[0] + " passed, " + r[1] + " failed"
 	Note("===== " + summary + " =====")
@@ -346,5 +348,96 @@ Function TestBatch3(Int[] r) Global
 		Check(r, "Set/GetNifBlock scale + translation round trip", Near(PMMJIP.GetNifBlockScale(player, node), s) && Near(t2[0], t[0]) && Near(t2[1], t[1]) && Near(t2[2], t[2]))
 	Else
 		Note("INFO  no Head/Pelvis/COM node found on the player - node checks skipped")
+	EndIf
+EndFunction
+
+Function TestBatch4(Int[] r) Global
+	Actor player = Game.GetPlayer()
+	Int i = 0
+	Weather w = Weather.GetCurrentWeather()
+	If w
+		Bool same = True
+		While i < 20
+			Int v = PMMJIP.GetWeatherTraitNumeric(w, i)
+			PMMJIP.SetWeatherTraitNumeric(w, i, v)
+			same = same && v >= 0 && v <= 255 && PMMJIP.GetWeatherTraitNumeric(w, i) == v
+			i += 1
+		EndWhile
+		Check(r, "Set/GetWeatherTraitNumeric round trip", same)
+		Form ims = PMMJIP.GetWeatherImageSpaceMod(w, 1)
+		If ims
+			Bool isSame = True
+			i = 0
+			While i < 21
+				Float f = PMMJIP.GetImageSpaceTrait(ims, i)
+				PMMJIP.SetImageSpaceTrait(ims, i, f)
+				isSame = isSame && Near(PMMJIP.GetImageSpaceTrait(ims, i), f)
+				i += 1
+			EndWhile
+			Check(r, "Set/GetImageSpaceTrait round trip", isSame, "saturation " + PMMJIP.GetImageSpaceTrait(ims, 9))
+		EndIf
+	EndIf
+	WorldSpace world = player.GetWorldSpace()
+	If world
+		WaterType water = PMMJIP.GetWorldspaceWaterType(world) as WaterType
+		If water
+			Float depth = PMMJIP.GetWaterTrait(water, 0)
+			PMMJIP.SetWaterTrait(water, 0, depth)
+			Check(r, "Set/GetWaterTrait round trip", Near(PMMJIP.GetWaterTrait(water, 0), depth), depth)
+			Int c = PMMJIP.GetWaterColor(water, 1)
+			PMMJIP.SetWaterColor(water, 1, c)
+			Check(r, "Set/GetWaterColor round trip", PMMJIP.GetWaterColor(water, 1) == c, c)
+		EndIf
+	EndIf
+	Perk[] perks = PMMJIP.GetPlayerPerks()
+	Bool allHave = True
+	i = 0
+	While i < perks.Length
+		allHave = allHave && player.HasPerk(perks[i])
+		i += 1
+	EndWhile
+	Check(r, "GetPlayerPerks all pass HasPerk", allHave, perks.Length + " perks")
+	Quest[] quests = PMMJIP.GetQuests()
+	Bool allOpen = True
+	i = 0
+	While i < quests.Length
+		allOpen = allOpen && !quests[i].IsCompleted()
+		i += 1
+	EndWhile
+	Check(r, "GetQuests all open", allOpen, quests.Length + " quests")
+	Check(r, "IsSoundPlaying(0) = False", !PMMJIP.IsSoundPlaying(0))
+	Float vol = PMMJIP.GetGameVolume()
+	Check(r, "GetGameVolume master 0-100", vol >= 0.0 && vol <= 100.0, vol)
+	Note("INFO  " + PMMJIP.GetPlayerRegions().Length + " regions, cell image space " + PMMJIP.GetCellImageSpace(player.GetParentCell()) + ", movement " + PMMJIP.GetActorMovementFlags(player))
+EndFunction
+
+Function TestPerkEntries(Int[] r) Global
+	Perk[] perks = PMMJIP.GetPlayerPerks()
+	Int entries = 0
+	Int values = 0
+	Bool allOK = True
+	Int p = 0
+	While p < perks.Length && p < 20
+		Int count = PMMJIP.GetPerkEntryCount(perks[p])
+		Int e = 0
+		While e < count
+			Int t = PMMJIP.GetNthPerkEntryType(perks[p], e)
+			allOK = allOK && t >= 0 && t <= 7
+			If t == 1 || t == 2 || t == 6
+				Float v = PMMJIP.GetNthPerkEntryValue1(perks[p], e)
+				allOK = allOK && PMMJIP.SetNthPerkEntryValue1(perks[p], e, v) && Near(PMMJIP.GetNthPerkEntryValue1(perks[p], e), v)
+				values += 1
+			EndIf
+			If t == 5
+				allOK = allOK && (PMMJIP.GetNthPerkEntryForm(perks[p], e) as Spell) != None
+			EndIf
+			entries += 1
+			e += 1
+		EndWhile
+		p += 1
+	EndWhile
+	Check(r, "Perk entries readable, values round trip", allOK, entries + " entries, " + values + " with values")
+	If perks.Length > 0
+		Check(r, "GetNthPerkEntryType out of range = 0", PMMJIP.GetNthPerkEntryType(perks[0], 9999) == 0)
 	EndIf
 EndFunction

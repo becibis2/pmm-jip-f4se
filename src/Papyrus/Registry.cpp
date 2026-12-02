@@ -48,6 +48,8 @@ namespace PMMJIP::Papyrus
 		RegisterSky(*a_vm);
 		RegisterNodes(*a_vm);
 		RegisterEffects(*a_vm);
+		RegisterBatch4(*a_vm);
+		RegisterPerks(*a_vm);
 		REX::INFO("Registered Papyrus functions on script {}", SCRIPT_NAME);
 		return true;
 	}

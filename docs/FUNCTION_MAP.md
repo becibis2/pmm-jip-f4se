@@ -9,13 +9,13 @@ Planned = has an FO4 counterpart but needs engine internals CommonLibF4 doesn't 
 
 | Status | Count |
 |---|---|
-| Ported | 163 |
-| Planned | 163 |
+| Ported | 196 |
+| Planned | 130 |
 | Needs events | 17 |
 | Vanilla/F4SE | 28 |
 | FNV-only | 45 |
 
-## Ported (163)
+## Ported (196)
 
 ### Actors & AI
 
@@ -26,6 +26,7 @@ Planned = has an FO4 counterpart but needs engine internals CommonLibF4 doesn't 
 | GetActiveEffects | GetActiveEffects |
 | GetActorLeveledList | GetActorLeveledList |
 | GetActorLevelingData | GetActorLevelingData |
+| GetActorMovementFlags | GetActorMovementFlags (FO4 bits) |
 | GetActorProcessingLevel | GetActorProcessingLevel |
 | GetActorsByProcessingLevel | GetActorsByProcessingLevel |
 | GetActorTemplate | GetActorTemplate |
@@ -42,6 +43,7 @@ Planned = has an FO4 counterpart but needs engine internals CommonLibF4 doesn't 
 | GetCombatStyleFlag | GetCombatStyleFlag |
 | GetCombatStyleTraitNumeric | GetCombatStyleTraitNumeric (FO4 ids) |
 | GetDeathItem | GetDeathItem |
+| GetEffectFlag | GetEffectFlag (FO4 bits) |
 | GetFactions | GetFactions (base record) |
 | GetIdleAnimPath | GetIdleAnimPath |
 | GetIdleLoopTimes | GetIdleLoopTimes |
@@ -50,11 +52,18 @@ Planned = has an FO4 counterpart but needs engine internals CommonLibF4 doesn't 
 | GetNthActorEffect | GetNthActorEffect |
 | GetNthEffectBase | GetNthEffectBase |
 | GetNthEffectTraitNumeric | GetNthEffectTraitNumeric |
+| GetNthPerkEntryForm | GetNthPerkEntryForm |
+| GetNthPerkEntryFunction | GetNthPerkEntryFunction (FO4 ids) |
+| GetNthPerkEntryString | GetNthPerkEntryString |
+| GetNthPerkEntryType | GetNthPerkEntryType |
+| GetNthPerkEntryValue1 | GetNthPerkEntryValue1 |
+| GetNthPerkEntryValue2 | GetNthPerkEntryValue2 |
 | GetNumActorEffects | GetNumActorEffects |
 | GetPackageFlag | GetPackageFlag |
 | GetPerkEntryCount | GetPerkEntryCount |
 | GetPerkFlag | GetPerkFlag |
 | GetPerkLevel | GetPerkLevel |
+| GetPlayerPerks | GetPlayerPerks |
 | GetRaceVoice | GetRaceVoice |
 | GetWaterFormEffect | GetWaterFormEffect |
 | IsSpellTargetAlt | IsSpellTargetAlt |
@@ -71,10 +80,14 @@ Planned = has an FO4 counterpart but needs engine internals CommonLibF4 doesn't 
 | SetCombatStyleFlag | SetCombatStyleFlag |
 | SetCombatStyleTraitNumeric | SetCombatStyleTraitNumeric (FO4 ids) |
 | SetDeathItem | SetDeathItem |
+| SetEffectFlag | SetEffectFlag (FO4 bits) |
 | SetIdleAnimPath | SetIdleAnimPath |
 | SetIdleLoopTimes | SetIdleLoopTimes |
 | SetNthEffectBase | SetNthEffectBase |
 | SetNthEffectTraitNumeric | SetNthEffectTraitNumeric |
+| SetNthPerkEntryForm | SetNthPerkEntryForm |
+| SetNthPerkEntryValue1 | SetNthPerkEntryValue1 |
+| SetNthPerkEntryValue2 | SetNthPerkEntryValue2 |
 | SetObjectEffect | SetObjectEffect |
 | SetPackageFlag | SetPackageFlag |
 | SetPerkFlag | SetPerkFlag |
@@ -87,10 +100,14 @@ Planned = has an FO4 counterpart but needs engine internals CommonLibF4 doesn't 
 
 | JIP function | PMMJIP / equivalent |
 |---|---|
+| ClimateAddWeatherType | ClimateAddWeatherType |
+| ClimateRemoveWeatherType | ClimateRemoveWeatherType |
 | GetActivatorWaterType | GetActivatorWaterType |
 | GetCellCoords | GetCellCoords ([x, y]) |
 | GetCellFlag | GetCellFlag |
+| GetCellImageSpace | GetCellImageSpace |
 | GetCellLightingTemplate | GetCellLightingTemplate |
+| GetCellNorthRotation | GetCellNorthRotation |
 | GetCellWaterForm | GetCellWaterForm |
 | GetCellWaterHeight | GetCellWaterHeight |
 | GetClimateNightSkyModel | GetClimateNightSkyModel |
@@ -105,6 +122,8 @@ Planned = has an FO4 counterpart but needs engine internals CommonLibF4 doesn't 
 | GetExteriorCell | GetExteriorCell |
 | GetGrassModel | GetGrassModel |
 | GetGrassTraitNumeric | GetGrassTraitNumeric |
+| GetImageSpaceModTrait | GetImageSpaceModTrait (no animated curves) |
+| GetImageSpaceTrait | GetImageSpaceTrait (FO4 ids) |
 | GetLandTextureNthGrass | GetLandTextureNthGrass |
 | GetLandTextureNumGrasses | GetLandTextureNumGrasses |
 | GetLandTextureTextureSet | GetLandTextureTextureSet |
@@ -115,11 +134,14 @@ Planned = has an FO4 counterpart but needs engine internals CommonLibF4 doesn't 
 | GetMapMarkerName | GetMapMarkerName |
 | GetMapMarkerTravel | GetMapMarkerTravel |
 | GetMapMarkerType | GetMapMarkerType |
+| GetPlayerRegions | GetPlayerRegions |
 | GetWaterNoiseTexture | GetWaterNoiseTexture |
 | GetWaterSound | GetWaterSound |
+| GetWaterTrait | GetWaterTrait / GetWaterColor (FO4 ids) |
 | GetWeatherImageSpaceMod | GetWeatherImageSpaceMod (FO4 image space) |
 | GetWeatherRGBColor | GetWeatherRGBColor (FO4 types/times) |
 | GetWeatherTexture | GetWeatherTexture |
+| GetWeatherTraitNumeric | GetWeatherTraitNumeric (FO4 ids) |
 | GetWorldspaceClimate | GetWorldspaceClimate |
 | GetWorldspaceFlag | GetWorldspaceFlag |
 | GetWorldspaceParentWorldspace | GetWorldspaceParentWorldspace |
@@ -141,6 +163,8 @@ Planned = has an FO4 counterpart but needs engine internals CommonLibF4 doesn't 
 | SetCurrentClimate | SetCurrentClimate |
 | SetGrassModel | SetGrassModel |
 | SetGrassTraitNumeric | SetGrassTraitNumeric |
+| SetImageSpaceModTrait | SetImageSpaceModTrait (no animated curves) |
+| SetImageSpaceTrait | SetImageSpaceTrait (FO4 ids) |
 | SetLandTextureTextureSet | SetLandTextureTextureSet |
 | SetLandTextureTraitNumeric | SetLandTextureTraitNumeric |
 | SetLightFlag | SetLightFlag |
@@ -152,9 +176,11 @@ Planned = has an FO4 counterpart but needs engine internals CommonLibF4 doesn't 
 | SetMapMarkerVisible | SetMapMarkerVisible |
 | SetWaterNoiseTexture | SetWaterNoiseTexture |
 | SetWaterSound | SetWaterSound |
+| SetWaterTrait | SetWaterTrait / SetWaterColor (FO4 ids) |
 | SetWeatherImageSpaceMod | SetWeatherImageSpaceMod (FO4 image space) |
 | SetWeatherRGBColor | SetWeatherRGBColor (FO4 types/times) |
 | SetWeatherTexture | SetWeatherTexture |
+| SetWeatherTraitNumeric | SetWeatherTraitNumeric (FO4 ids) |
 | SetWorldspaceClimate | SetWorldspaceClimate |
 | SetWorldspaceFlag | SetWorldspaceFlag |
 | SetWorldspaceWaterType | SetWorldspaceWaterType |
@@ -164,6 +190,7 @@ Planned = has an FO4 counterpart but needs engine internals CommonLibF4 doesn't 
 
 | JIP function | PMMJIP / equivalent |
 |---|---|
+| GetImpactDataModel | GetImpactDataModel |
 | GetNifBlockFlag | GetNifBlockFlag |
 | GetNifBlockParentNodes | GetNifBlockParentNodes |
 | GetNifBlockRotation | GetNifBlockRotation (XYZ Euler) |
@@ -176,6 +203,7 @@ Planned = has an FO4 counterpart but needs engine internals CommonLibF4 doesn't 
 | ModelHasBlock | ModelHasBlock |
 | RemoveNifBlock | RemoveNifBlock |
 | RenameNifBlock | RenameNifBlock |
+| SetImpactDataModel | SetImpactDataModel |
 | SetNifBlockFlag | SetNifBlockFlag |
 | SetNifBlockRotation | SetNifBlockRotation (XYZ Euler) |
 | SetNifBlockScale | SetNifBlockScale |
@@ -188,9 +216,12 @@ Planned = has an FO4 counterpart but needs engine internals CommonLibF4 doesn't 
 | JIP function | PMMJIP / equivalent |
 |---|---|
 | GetMessageFlags | GetMessageFlags |
+| GetObjectiveHasTarget | GetObjectiveHasTarget |
+| GetObjectiveTargets | GetObjectiveTargets (conditions not tested) |
 | GetObjectiveText | GetObjectiveText |
 | GetQuestFlag | GetQuestFlag |
 | GetQuestObjectives | GetQuestObjectives |
+| GetQuests | GetQuests |
 | SetMessageDisplayTime | SetMessageDisplayTime |
 | SetMessageFlags | SetMessageFlags |
 | SetObjectiveText | SetObjectiveText (plain text) |
@@ -202,10 +233,12 @@ Planned = has an FO4 counterpart but needs engine internals CommonLibF4 doesn't 
 |---|---|
 | GetActivatorSoundActivate | GetActivatorSoundActivate |
 | GetActivatorSoundLooping | GetActivatorSoundLooping |
+| GetGameVolume | GetGameVolume (by sound category) |
+| IsSoundPlaying | IsSoundPlaying |
 | SetActivatorSoundActivate | SetActivatorSoundActivate |
 | SetActivatorSoundLooping | SetActivatorSoundLooping |
 
-## Planned (163)
+## Planned (130)
 
 ### Actors & AI
 
@@ -217,7 +250,6 @@ Planned = has an FO4 counterpart but needs engine internals CommonLibF4 doesn't 
 | GetActorAlpha |  |
 | GetActorGravityMult |  |
 | GetActorLightAmount |  |
-| GetActorMovementFlags |  |
 | GetActorTiltAngle |  |
 | GetActorVelocityAlt |  |
 | GetAnimObjectIdle |  |
@@ -230,21 +262,13 @@ Planned = has an FO4 counterpart but needs engine internals CommonLibF4 doesn't 
 | GetDetectedActors |  |
 | GetDetectingActors |  |
 | GetDetectionValue |  |
-| GetEffectFlag |  |
 | GetExcludedCombatActions |  |
 | GetFollowers |  |
 | GetInterruptPackage |  |
 | GetKillXP |  |
-| GetNthPerkEntryForm |  |
-| GetNthPerkEntryFunction |  |
-| GetNthPerkEntryString |  |
-| GetNthPerkEntryType |  |
-| GetNthPerkEntryValue1 |  |
-| GetNthPerkEntryValue2 |  |
 | GetPCDetectionState |  |
 | GetPerkModifier |  |
 | GetPlayedIdle |  |
-| GetPlayerPerks |  |
 | GetTeammates |  |
 | GetTempEffects |  |
 | IsAnimPlayingEx |  |
@@ -262,13 +286,9 @@ Planned = has an FO4 counterpart but needs engine internals CommonLibF4 doesn't 
 | SetAnimSequenceFrequency |  |
 | SetBaseEffectScript |  |
 | SetCombatDisabled |  |
-| SetEffectFlag |  |
 | SetExcludedCombatActions |  |
-| SetNthPerkEntryForm |  |
 | SetNthPerkEntryFunction |  |
 | SetNthPerkEntryString |  |
-| SetNthPerkEntryValue1 |  |
-| SetNthPerkEntryValue2 |  |
 | SetPerkRank |  |
 | ToggleHitEffects |  |
 | ToggleNoMovementCombat |  |
@@ -279,25 +299,16 @@ Planned = has an FO4 counterpart but needs engine internals CommonLibF4 doesn't 
 | JIP function | PMMJIP / equivalent |
 |---|---|
 | AttachLight |  |
-| ClimateAddWeatherType |  |
-| ClimateRemoveWeatherType |  |
 | GetActiveIMODs |  |
 | GetBufferedCells |  |
 | GetCellBuffered |  |
 | GetCellClimate |  |
-| GetCellImageSpace |  |
 | GetCellNoiseTexture |  |
-| GetCellNorthRotation |  |
-| GetImageSpaceModTrait |  |
-| GetImageSpaceTrait |  |
 | GetLightAmountAtPoint |  |
 | GetMoonTexture |  |
-| GetPlayerRegions |  |
 | GetTerrainHeight |  |
 | GetWaterImmersionPerc |  |
-| GetWaterTrait |  |
 | GetWeatherPrecipitationModel |  |
-| GetWeatherTraitNumeric |  |
 | GetWindDirection |  |
 | GetWorldspaceImagespace |  |
 | GetWorldspaceNoiseTexture |  |
@@ -306,12 +317,8 @@ Planned = has an FO4 counterpart but needs engine internals CommonLibF4 doesn't 
 | ResetClouds |  |
 | SetCellClimate |  |
 | SetCellNoiseTexture |  |
-| SetImageSpaceModTrait |  |
-| SetImageSpaceTrait |  |
 | SetMoonTexture |  |
-| SetWaterTrait |  |
 | SetWeatherPrecipitationModel |  |
-| SetWeatherTraitNumeric |  |
 | SetWeatherTransitionTimeOverride |  |
 | SetWindDirection |  |
 | SetWindSpeedMult |  |
@@ -331,7 +338,6 @@ Planned = has an FO4 counterpart but needs engine internals CommonLibF4 doesn't 
 | GetBlockTextureSet |  |
 | GetGroundMaterial |  |
 | GetHitNode |  |
-| GetImpactDataModel |  |
 | GetImpactMaterialType |  |
 | GetMaterialPropertyValue |  |
 | GetNifBlockRotationAlt |  |
@@ -343,7 +349,6 @@ Planned = has an FO4 counterpart but needs engine internals CommonLibF4 doesn't 
 | ProjectExtraCamera |  |
 | SetBipedModelList |  |
 | SetBipedModelPathAlt |  |
-| SetImpactDataModel |  |
 | SetImpactMaterialType |  |
 | SetMaterialPropertyValue |  |
 | SetNPCSkeletonModel |  |
@@ -365,10 +370,7 @@ Planned = has an FO4 counterpart but needs engine internals CommonLibF4 doesn't 
 | GetActiveQuest |  |
 | GetDefaultMessageTime |  |
 | GetMessageDisabled |  |
-| GetObjectiveHasTarget |  |
-| GetObjectiveTargets |  |
 | GetObjectiveTeleportLinks |  |
-| GetQuests |  |
 | GetQuestTargetsChanged |  |
 | GetUIString |  |
 | MessageBoxExAlt |  |
@@ -382,12 +384,10 @@ Planned = has an FO4 counterpart but needs engine internals CommonLibF4 doesn't 
 
 | JIP function | PMMJIP / equivalent |
 |---|---|
-| GetGameVolume |  |
 | GetSoundFlag |  |
 | GetSoundPlayers |  |
 | GetSoundSourceFile |  |
 | GetSoundTraitNumeric |  |
-| IsSoundPlaying |  |
 | SetGameVolume |  |
 | SetMusicState |  |
 | SetSoundFlag |  |

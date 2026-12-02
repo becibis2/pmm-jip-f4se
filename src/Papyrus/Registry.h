@@ -13,6 +13,8 @@ namespace PMMJIP::Papyrus
 	void RegisterSky(VM& a_vm);
 	void RegisterNodes(VM& a_vm);
 	void RegisterEffects(VM& a_vm);
+	void RegisterBatch4(VM& a_vm);
+	void RegisterPerks(VM& a_vm);
 
 	bool RegisterAll(VM* a_vm);
 }

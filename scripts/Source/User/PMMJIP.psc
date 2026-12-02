@@ -351,3 +351,97 @@ String[] Function GetNifBlockParentNodes(ObjectReference akRef, String asNode, B
 Function RenameNifBlock(ObjectReference akRef, String asNode, String asNewName, Bool abFirstPerson = False) Global Native
 ; Detaches the node and its children. Not the root.
 Function RemoveNifBlock(ObjectReference akRef, String asNode, Bool abFirstPerson = False) Global Native
+
+; =========================================================================================
+; 0.4.0
+; =========================================================================================
+
+; ---- Image spaces (passed as Form) ----------------------------------------------------------
+; FO4 ids: 0 eye adapt speed, 1 bloom blur radius, 2 bloom threshold, 3 bloom scale,
+; 4 receive bloom threshold, 5 white, 6 sunlight scale, 7 sky scale, 8 eye adapt strength,
+; 9 saturation, 10 brightness, 11 contrast, 12 tint amount, 13-15 tint R/G/B (0-255),
+; 16 DoF strength, 17 distance, 18 range, 19 vignette radius, 20 vignette strength,
+; 21 DoF mode (raw, read-only).
+Float Function GetImageSpaceTrait(Form akImageSpace, Int aiTrait) Global Native
+Function SetImageSpaceTrait(Form akImageSpace, Int aiTrait, Float afValue) Global Native
+; JIP ids: 0 duration, 1/2 radial blur centre X/Y, 64 animatable, 65 radial blur uses target,
+; 66 DoF uses target, 67 DoF mode. Animated curves (3-63) aren't supported.
+Float Function GetImageSpaceModTrait(ImageSpaceModifier akIMOD, Int aiTrait) Global Native
+Function SetImageSpaceModTrait(ImageSpaceModifier akIMOD, Int aiTrait, Float afValue) Global Native
+
+; ---- Water traits ----------------------------------------------------------------------------
+; FO4 ids 0-49 follow the water form's visual data in order (0 max depth, 3 shallow fog range,
+; 5 shallow alpha, 10 underwater fog amount, 11/12 underwater fog near/far, 16 reflection,
+; 17 fresnel, 25 sun specular power, 31 shininess, 32-34 wind directions, 35-37 wind speeds,
+; 38-40 amplitudes, 41-43 UV scales, 44-46 noise falloff, 47 silt...), 50 = screen-space
+; reflections on. Full list: RE/W/WaterShaderData.h in CommonLibF4.
+Float Function GetWaterTrait(WaterType akWater, Int aiTrait) Global Native
+Function SetWaterTrait(WaterType akWater, Int aiTrait, Float afValue) Global Native
+; Colours as RRRGGGBBB. Ids: 1 shallow, 2 deep, 9 underwater fog, 24 reflection,
+; 48 light silt, 49 dark silt.
+Int Function GetWaterColor(WaterType akWater, Int aiTrait) Global Native
+Function SetWaterColor(WaterType akWater, Int aiTrait, Int aiColor) Global Native
+
+; ---- Weather traits and climate weather lists --------------------------------------------------
+; Raw 0-255. FO4 ids: 0 wind speed, 1/2 cloud speed Y/X, 3 transition delta, 4 sun glare,
+; 5 sun damage, 6/7 precipitation begin/end, 8/9 thunder begin/end, 10 thunder frequency,
+; 11 flags, 12-14 lightning R/G/B, 15/16 effect begin/end, 17 wind direction,
+; 18 wind direction range, 19 wind turbulence.
+Int Function GetWeatherTraitNumeric(Weather akWeather, Int aiTrait) Global Native
+Function SetWeatherTraitNumeric(Weather akWeather, Int aiTrait, Int aiValue) Global Native
+; Adds the weather or updates its entry. Queued to the main thread; True = queued.
+Bool Function ClimateAddWeatherType(Form akClimate, Weather akWeather, Int aiChance, GlobalVariable akGlobal = None) Global Native
+Bool Function ClimateRemoveWeatherType(Form akClimate, Weather akWeather) Global Native
+
+; ---- Cell image space, north, player regions --------------------------------------------------
+Form Function GetCellImageSpace(Cell akCell) Global Native
+; Degrees; interiors only.
+Float Function GetCellNorthRotation(Cell akCell) Global Native
+Form[] Function GetPlayerRegions() Global Native
+
+; ---- Player perks, spell flags, movement -------------------------------------------------------
+Perk[] Function GetPlayerPerks() Global Native
+; akItem: spell, enchantment or potion. Bit index 0-31 (FO4 bits).
+Bool Function GetEffectFlag(Form akItem, Int aiFlag) Global Native
+Function SetEffectFlag(Form akItem, Int aiFlag, Bool abValue) Global Native
+; Raw FO4 movement mode bits.
+Int Function GetActorMovementFlags(Actor akActor) Global Native
+
+; ---- Quest lists and objective targets -----------------------------------------------------------
+; Quests with a displayed objective, open ones or (abCompleted) completed ones.
+Quest[] Function GetQuests(Bool abCompleted = False) Global Native
+; All filled targets (target conditions aren't tested, unlike JIP).
+ObjectReference[] Function GetObjectiveTargets(Quest akQuest, Int aiObjective) Global Native
+Bool Function GetObjectiveHasTarget(Quest akQuest, Int aiObjective, ObjectReference akRef) Global Native
+
+; ---- Impact data and sound state -----------------------------------------------------------------
+String Function GetImpactDataModel(Form akImpact) Global Native
+Function SetImpactDataModel(Form akImpact, String asPath) Global Native
+; 0-100; None = master volume. To change a category use SoundCategory.SetVolume.
+Float Function GetGameVolume(SoundCategory akCategory = None) Global Native
+; aiInstance: the value returned by Sound.Play().
+Bool Function IsSoundPlaying(Int aiInstance) Global Native
+
+; =========================================================================================
+; 0.5.0
+; =========================================================================================
+
+; ---- Perk entries ---------------------------------------------------------------------------
+; aiIndex: 0 to GetPerkEntryCount() - 1. Edits change the perk record until the game restarts;
+; the game may not apply them to a perk someone already has until it is re-added.
+; 0 other, 1 one value, 2 two values, 3 leveled list, 4 activate choice, 5 ability, 6 quest,
+; 7 spell (FO4).
+Int Function GetNthPerkEntryType(Perk akPerk, Int aiIndex) Global Native
+; Entry point id (FO4 numbering), -1 if the entry isn't an entry point.
+Int Function GetNthPerkEntryFunction(Perk akPerk, Int aiIndex) Global Native
+; The quest, ability, leveled list or spell of the entry.
+Form Function GetNthPerkEntryForm(Perk akPerk, Int aiIndex) Global Native
+; Quest and ability entries only. False if the entry or form doesn't fit.
+Bool Function SetNthPerkEntryForm(Perk akPerk, Int aiIndex, Form akForm) Global Native
+; First value, or a quest entry's stage. -1 if the entry has none.
+Float Function GetNthPerkEntryValue1(Perk akPerk, Int aiIndex) Global Native
+Bool Function SetNthPerkEntryValue1(Perk akPerk, Int aiIndex, Float afValue) Global Native
+Float Function GetNthPerkEntryValue2(Perk akPerk, Int aiIndex) Global Native
+Bool Function SetNthPerkEntryValue2(Perk akPerk, Int aiIndex, Float afValue) Global Native
+; Button label of an activate-choice entry.
+String Function GetNthPerkEntryString(Perk akPerk, Int aiIndex) Global Native
